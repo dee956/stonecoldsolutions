@@ -18,9 +18,33 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Inter:wght@400;500;600;700&family=Outfit:wght@700&family=Public+Sans:wght@800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Partner strip styles (scoped component kept inline to ship as one change) -->
+  <style>
+    .partners { background: var(--cream); border-top: 1px solid #e9e3d6; padding: 42px 0 46px; }
+    .partners-title {
+      text-align: center; text-transform: uppercase; letter-spacing: 0.16em;
+      font-size: 0.78rem; font-weight: 600; color: var(--gold-dark); margin-bottom: 26px;
+    }
+    .partners-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .partner {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background: var(--white); border: 1px solid #e9e3d6; border-radius: var(--radius-sm);
+      padding: 22px 34px; min-width: 240px;
+      transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
+    }
+    .partner:hover, .partner:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: var(--gold); outline: none; }
+    .partner-lockup { display: flex; align-items: center; gap: 11px; }
+    .partner-mark { height: 36px; width: 36px; flex: 0 0 auto; display: block; }
+    .partner-wordmark { font-size: 1.4rem; line-height: 1; white-space: nowrap; }
+    .wm-esim { font-family: "Public Sans", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; color: #121726; }
+    .wm-parkfly { font-family: "Outfit", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.03em; color: #1f0062; }
+    .partner-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 600; color: var(--muted); }
+    @media (max-width: 540px) { .partner { width: 100%; min-width: 0; } }
+  </style>
 </head>
 <body>
 
@@ -285,6 +309,43 @@
           <button type="submit" class="btn btn-gold btn-block">Send message</button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         </form>
+      </div>
+    </div>
+  </section>
+
+    <!-- ===== Official Partners ===== -->
+  <section class="partners" aria-labelledby="partners-title">
+    <div class="container">
+      <p class="partners-title" id="partners-title">Our Official Partners</p>
+      <div class="partners-grid">
+
+        <a class="partner" href="https://esimarmy.com" target="_blank" rel="noopener noreferrer"
+           aria-label="eSIM Army — official partner (opens in a new tab)">
+          <span class="partner-lockup">
+            <svg class="partner-mark" viewBox="0 0 32 32" role="img" aria-hidden="true" focusable="false">
+              <rect width="32" height="32" rx="8" fill="#1c2540" />
+              <path d="M8 13l8-5 8 5M8 20l8-5 8 5" fill="none" stroke="#f0a020"
+                    stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="partner-wordmark wm-esim">eSIM Army</span>
+          </span>
+          <span class="partner-tag">Official Partner</span>
+        </a>
+
+        <a class="partner" href="https://parkfly.io" target="_blank" rel="noopener noreferrer"
+           aria-label="parkfly — official partner (opens in a new tab)">
+          <span class="partner-lockup">
+            <svg class="partner-mark" viewBox="0 0 512 512" role="img" aria-hidden="true" focusable="false">
+              <path fill="#1f0062" d="M334.67 0C385.73 0 411.26 0 438.75 8.69C468.75 19.65 492.35 43.25 503.31 73.25C512 100.74 512 126.27 512 177.33L512 334.67C512 385.73 512 411.26 503.31 438.75C492.35 468.75 468.75 492.35 438.75 503.31C411.26 512 385.73 512 334.67 512L177.33 512C126.27 512 100.74 512 73.25 503.31C43.25 492.35 19.65 468.75 8.69 438.75C0 411.26 0 385.73 0 334.67L0 177.33C0 126.27 0 100.74 8.69 73.25C19.65 43.25 43.25 19.65 73.25 8.69C100.74 0 126.27 0 177.33 0Z" />
+              <path fill="#ffffff" d="M366.18 511.89C356.8 512 346.41 512 334.67 512L177.33 512C126.27 512 100.74 512 73.25 503.31C43.25 492.35 19.65 468.75 8.69 438.75C0 411.26 0 385.73 0 334.67L0 316.37C56.84 278.91 160.65 234.59 329.07 163.1C332.88 161.48 337.29 163.26 338.9 167.07C340.52 170.88 338.74 175.29 334.93 176.9C170.17 246.84 177.8 375.87 366.18 511.89Z" />
+              <path fill="#0b78b3" d="M222 228C106.01 289.95 59.76 398.68 186.11 512L177.33 512C126.27 512 100.74 512 73.25 503.31C43.25 492.35 19.65 468.75 8.69 438.75C1.5 416.01 0.26 394.61 0.04 358.99C47.67 322.53 114.82 285.24 222 228Z" />
+              <path fill="#ff6b4a" d="M442.55 133.11L354.9 222.24C347.63 229.63 335.32 222.46 338.15 212.5L352.05 163.53C352.44 162.18 351.82 160.73 350.58 160.07L305.7 136.06C296.57 131.17 299.97 117.33 310.32 117.24L435.32 116.1C444.24 116.02 448.79 126.76 442.55 133.11Z" />
+            </svg>
+            <span class="partner-wordmark wm-parkfly">parkfly</span>
+          </span>
+          <span class="partner-tag">Official Partner</span>
+        </a>
+
       </div>
     </div>
   </section>
