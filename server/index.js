@@ -119,6 +119,88 @@ async function handleInvoice(req, res) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Mindspark Marketing (mndsprk.co.uk) contact form.
+// mndsprk.co.uk is a free static site, so its contact form posts here instead.
+// Same protections as its old PHP handler: honeypot + per-IP rate limit.
+// Plain form POST, then a 303 redirect back to the site with ?sent=1 / ?error=…
+// (the site's script.js turns those into a message). No CORS needed.
+// Optional env: MINDSPARK_TO_EMAIL (default below).
+// ---------------------------------------------------------------------------
+const MINDSPARK_TO = process.env.MINDSPARK_TO_EMAIL || "hmartinez@mndsprk.co.uk";
+const MINDSPARK_SITE = "https://mndsprk.co.uk";
+const contactHits = new Map(); // ip -> recent submission timestamps
+
+function contactRateLimited(ip, max = 5, windowMs = 10 * 60 * 1000) {
+  const now = Date.now();
+  const recent = (contactHits.get(ip) || []).filter(t => t > now - windowMs);
+  if (recent.length >= max) {
+    contactHits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  contactHits.set(ip, recent);
+  if (contactHits.size > 5000) {
+    for (const [k, v] of contactHits) {
+      if (!v.some(t => t > now - windowMs)) contactHits.delete(k);
+    }
+  }
+  return false;
+}
+
+function oneLine(v, max = 200) {
+  return String(v || "").replace(/[\r\n]+/g, " ").trim().slice(0, max);
+}
+
+async function handleMindsparkContact(req, res) {
+  const back = q => res.redirect(303, `${MINDSPARK_SITE}/?${q}#contact`);
+  try {
+    const b = req.body || {};
+    // Honeypot: real visitors never fill this hidden field.
+    if (b.company_website) return back("sent=1");
+
+    const ip = (req.headers["x-forwarded-for"] || "").toString().split(",")[0].trim() || "unknown";
+    if (contactRateLimited(ip)) return back("error=rate");
+
+    const name = oneLine(b.name);
+    const email = oneLine(b.email);
+    const role = oneLine(b.role);
+    const message = String(b.message || "").trim().slice(0, 5000);
+    if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return back("error=1");
+
+    if (!RESEND_API_KEY) return back("error=2");
+    const resend = new Resend(RESEND_API_KEY);
+    // Send from the already-verified Resend address, shown as "Mindspark Website".
+    const fromAddr = (FROM_EMAIL.match(/<([^>]+)>/) || [null, FROM_EMAIL])[1];
+
+    const text =
+      "New enquiry from the Mindspark Marketing website\n" +
+      "------------------------------------------------\n\n" +
+      `Name:    ${name}\n` +
+      `Email:   ${email}\n` +
+      `Type:    ${role}\n\n` +
+      `Message:\n${message}\n`;
+
+    const { error } = await resend.emails.send({
+      from: `Mindspark Website <${fromAddr}>`,
+      to: [MINDSPARK_TO],
+      replyTo: email,
+      subject: `Website enquiry from ${name}`,
+      text,
+    });
+    if (error) {
+      console.error("Mindspark contact Resend error:", error);
+      return back("error=2");
+    }
+    return back("sent=1");
+  } catch (e) {
+    console.error("Mindspark contact handler error:", e);
+    return back("error=2");
+  }
+}
+
+app.post(["/api/mindspark/contact", "/mindspark/contact"], handleMindsparkContact);
+
 // Register on both paths in case the platform strips the /api route prefix.
 app.post("/api/invoice", upload.array("invoice", 5), handleInvoice);
 app.post("/invoice", upload.array("invoice", 5), handleInvoice);
